@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PROTOTYPE · Day 19 Case 6 (PH3) — Meeting Notes A/B/C</title>
+  <!--
+    PROTOTYPE (throwaway): 3 variants of Case 6 (PH3 - Người kiêm ghi chép lúc họp),
+    switchable via ?variant=A|B|C and a floating bottom bar.
+  -->
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --card: #ffffff;
+      --border: #e2e6ee;
+      --text: #1a202c;
+      --muted: #5a6578;
+      --primary: #2563eb;
+      --primary-soft: #eff6ff;
+      --warn-bg: #fef9c3;
+      --warn-border: #eab308;
+      --warn-text: #854d0e;
+      --ok-bg: #dcfce7;
+      --ok-text: #166534;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --radius: 12px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 88px;
+    }
+
+    /* Top Common Header (70% Invariant) */
+    .topbar {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 15px;
+    }
+    .badge-proto {
+      font-size: 11px;
+      font-weight: 600;
+      background: #f1f5f9;
+      color: var(--muted);
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Container */
+    .container {
+      max-width: 960px;
+      margin: 20px auto;
+      padding: 0 16px;
+    }
+
+    /* Common Context Banner (70% Invariant) */
+    .context-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      margin-bottom: 16px;
+    }
+    .context-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+    .pill {
+      background: #f1f5f9;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      color: var(--text);
+    }
+
+    /* Stepper */
+    .steps {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      font-size: 13px;
+    }
+    .step-item {
+      flex: 1;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+    .step-item.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    /* Cards & Buttons */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn:hover { background: #f8fafc; }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .btn-primary:hover { background: #1d4ed8; }
+    .btn-danger {
+      color: var(--danger);
+      border-color: #fecaca;
+      background: var(--danger-soft);
+    }
+    .btn-sm { padding: 5px 10px; font-size: 13px; }
+
+    /* Expectation Notice */
+    .expectation-note {
+      font-size: 13px;
+      color: var(--muted);
+      background: #f8fafc;
+      border-left: 3px solid var(--primary);
+      padding: 8px 12px;
+      border-radius: 0 8px 8px 0;
+      margin-bottom: 14px;
+    }
+
+    /* Uncertainty / Evidence */
+    .uncertain-box {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 13px;
+      margin: 8px 0;
+    }
+    .badge-warn {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border: 1px solid var(--warn-border);
+      padding: 1px 7px;
+      border-radius: 999px;
+    }
+    .badge-ok {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--ok-bg);
+      color: var(--ok-text);
+      padding: 1px 7px;
+      border-radius: 999px;
+    }
+
+    /* Form inputs & inline editable */
+    textarea, input[type="text"], select {
+      width: 100%;
+      font-family: var(--font);
+      font-size: 14px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      background: #fff;
+    }
+    textarea:focus, input:focus { outline: 2px solid #bfdbfe; border-color: var(--primary); }
+
+    /* Two-column layout for Option B */
+    .split {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 16px;
+    }
+    @media (max-width: 760px) {
+      .split { grid-template-columns: 1fr; }
+    }
+
+    /* Transcript lines */
+    .transcript-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 13px;
+      max-height: 320px;
+      overflow-y: auto;
+    }
+    .t-line { margin-bottom: 8px; padding: 4px 6px; border-radius: 6px; }
+    .t-line.highlight { background: var(--warn-bg); border: 1px solid var(--warn-border); }
+    .t-time { font-size: 11px; color: var(--muted); font-family: monospace; margin-right: 6px; }
+
+    /* Task rows */
+    .task-row {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      background: #fff;
+    }
+    .task-row.uncertain {
+      border-color: var(--warn-border);
+      background: #fefce8;
+    }
+    .task-grid {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 1fr;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    /* Chat bubble for Option C */
+    .chat-box {
+      background: #eef2f7;
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .chat-msg {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      max-width: 680px;
+    }
+    .chat-msg.recalled {
+      background: #f8fafc;
+      color: var(--muted);
+      font-style: italic;
+    }
+
+    /* Facilitator Notes Drawer */
+    .notes-panel {
+      background: #1e293b;
+      color: #f8fafc;
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      margin-bottom: 16px;
+      font-size: 13px;
+    }
+    .notes-panel h4 { margin: 0 0 8px 0; color: #93c5fd; }
+
+    /* Floating Bottom Bar (ask-matt /prototype/UI.md) */
+    .floating-switcher {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #111827;
+      color: #ffffff;
+      padding: 8px 14px;
+      border-radius: 999px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.22);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      z-index: 999;
+      font-size: 13px;
+    }
+    .switch-btn {
+      background: #374151;
+      color: #fff;
+      border: none;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .switch-btn:hover { background: #4b5563; }
+    .variant-label { font-weight: 600; min-width: 190px; text-align: center; }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="brand">
+      <span>MeetNote · Nhóm Đồ Án K5</span>
+      <span class="badge-proto">PROTOTYPE · Case 6 (PH3)</span>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn btn-sm" onclick="resetState()">↺ Reset</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 70% Invariant Common Context -->
+    <section class="context-card">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap;">
+        <div>
+          <strong style="font-size:15px;">Bối cảnh chung: Họp nhóm Đồ án cuối kỳ (15 phút)</strong>
+          <div class="context-meta">
+            <span class="pill">👤 Bạn là: Người kiêm ghi chép</span>
+            <span class="pill">👥 Thành viên: An, Bình, Chi, Dũng</span>
+            <span class="pill">🎯 Nhiệm vụ: Chốt tóm tắt + chia việc + gửi nhóm chat</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3-Screen Stepper -->
+    <div id="stepper" class="steps"></div>
+
+    <!-- Dynamic Variant Content -->
+    <div id="app"></div>
+  </main>
+
+  <!-- Floating Switcher Bar -->
+  <div class="floating-switcher" role="navigation" aria-label="Prototype Variant Switcher">
+    <button class="switch-btn" onclick="cycleVariant(-1)" title="Option trước (←)">←</button>
+    <span id="variant-label" class="variant-label"></span>
+    <button class="switch-btn" onclick="cycleVariant(1)" title="Option sau (→)">→</button>
+  </div>
+
+  <script>
+    // 70% Shared Data Fixture
+    const SHARED_TRANSCRIPT = [
+      { time: "02:10", speaker: "An", text: "Mọi người thống nhất làm chủ đề AI hỗ trợ học tập nhé, tối Thứ 6 tuần này (20:00) phải nộp bản nháp." },
+      { time: "05:45", speaker: "Dũng", text: "Phần khảo sát người dùng để mình làm cho, thứ 5 mình gửi số liệu lên nhóm." },
+      { time: "09:20", speaker: "An", text: "Còn phần Slide mở đầu với Demo thì để An lo, cũng tối Thứ 6 trước 18:00 xong.", uncertain: false },
+      { time: "12:05", speaker: "Bình", text: "Thế phần Kết luận để Bình hay Chi làm nhỉ? Chắc để Chi đi... à thôi để Bình làm luôn cho liền mạch.", uncertain: true }
+    ];
+
+    const VARIANT_META = {
+      A: { name: "A (In-line Copilot · Tự trị thấp)" },
+      B: { name: "B (Co-creation · Tự trị trung bình)" },
+      C: { name: "C (Autonomous Agent · Tự trị cao)" }
+    };
+
+    // In-memory state (resets on Reset)
+    let state = {};
+
+    function getVariantFromURL() {
+      const p = new URLSearchParams(window.location.search).get("variant");
+      return ["A", "B", "C"].includes(p) ? p : "A";
+    }
+
+    function initState(variant) {
+      state = {
+        variant,
+        step: 1,
+        // Option A
+        aUserNote: "- Chủ đề: AI hỗ trợ học tập\n- Dũng làm phần khảo sát (hạn Thứ 5)",
+        aPrevNote: "",
+        aAiAdded: false,
+        aSent: false,
+        // Option B
+        bTasks: [
+          { id: 1, title: "Khảo sát người dùng", owner: "Dũng", due: "Thứ 5", uncertain: false },
+          { id: 2, title: "Slide mở đầu & Demo", owner: "An", due: "18:00 Thứ 6", uncertain: false },
+          { id: 3, title: "Phần Kết luận", owner: "Chi (AI đoán chưa chắc)", due: "20:00 Thứ 6", uncertain: true }
+        ],
+        bRejected: false,
+        bManualText: "",
+        bSent: false,
+        // Option C
+        cRecalled: false,
+        cEditing: false,
+        cConfirmedByPeer: false,
+        cShowAudioQuote: false,
+        cTasks: [
+          { title: "Khảo sát người dùng", owner: "Dũng", due: "Thứ 5", uncertain: false },
+          { title: "Slide mở đầu & Demo", owner: "An", due: "18:00 Thứ 6", uncertain: false },
+          { title: "Phần Kết luận", owner: "Chi", due: "20:00 Thứ 6", uncertain: true }
+        ]
+      };
+    }
+
+    function setVariant(v) {
+      const url = new URL(window.location);
+      url.searchParams.set("variant", v);
+      window.history.replaceState({}, "", url);
+      initState(v);
+      render();
+    }
+
+    function cycleVariant(dir) {
+      const list = ["A", "B", "C"];
+      const idx = list.indexOf(state.variant);
+      const next = list[(idx + dir + list.length) % list.length];
+      setVariant(next);
+    }
+
+    function resetState() {
+      initState(state.variant);
+      render();
+    }
+
+    // Keyboard shortcut ← / → when not typing
+    document.addEventListener("keydown", (e) => {
+      const tag = document.activeElement?.tagName;
+      if (["INPUT", "TEXTAREA", "SELECT"].includes(tag) || document.activeElement?.isContentEditable) return;
+      if (e.key === "ArrowLeft") cycleVariant(-1);
+      if (e.key === "ArrowRight") cycleVariant(1);
+    });
+
+    function renderTranscriptHTML(highlightUncertain = true) {
+      return `
+        <div class="transcript-box">
+          <div style="font-weight:600; margin-bottom:8px;">🎙️ Transcript gốc (15:00)</div>
+          ${SHARED_TRANSCRIPT.map(t => `
+            <div class="t-line ${highlightUncertain && t.uncertain ? "highlight" : ""}">
+              <span class="t-time">[${t.time}]</span>
+              <strong>${t.speaker}:</strong> ${t.text}
+            </div>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    function render() {
+      const v = state.variant;
+      document.getElementById("variant-label").textContent = VARIANT_META[v].name;
+
+      // Stepper
+      const stepLabels = [
+        "1. Bối cảnh chung",
+        "2. Tương tác Người – AI",
+        "3. Kết quả & Kiểm soát"
+      ];
+      document.getElementById("stepper").innerHTML = stepLabels.map((lbl, i) => `
+        <div class="step-item ${state.step === i + 1 ? "active" : ""}">${lbl}</div>
+      `).join("");
+
+      const app = document.getElementById("app");
+      if (v === "A") renderOptionA(app);
+      if (v === "B") renderOptionB(app);
+      if (v === "C") renderOptionC(app);
+    }
+
+    /* ---------------- OPTION A: IN-LINE COPILOT ---------------- */
+    function renderOptionA(app) {
+      if (state.step === 1) {
+        app.innerHTML = `
+          <div class="card">
+            <div class="expectation-note">
+              <strong>Nguyên tắc:</strong> Bạn tự ghi ý chính trong lúc họp. Bấm <em>"Bổ sung từ audio"</em> nếu bị sót. AI có thể nghe nhầm từ nói nhanh.
+            </div>
+            <h3>Màn 1 · Ghi chú nhanh trong lúc họp</h3>
+            <p style="font-size:14px; color:var(--muted);">Cuộc họp đang diễn ra. Bạn đã kịp ghi được vài dòng dưới đây thì mọi người chuyển sang bàn phần Slide & Kết luận:</p>
+            <textarea id="a-note-input" rows="5" oninput="state.aUserNote=this.value">${state.aUserNote}</textarea>
+            <div style="margin-top:12px; display:flex; gap:10px;">
+              <button class="btn btn-primary" onclick="triggerACopilot()">✨ Bổ sung từ audio (những đoạn bị sót)</button>
+            </div>
+          </div>
+          ${renderTranscriptHTML(false)}
+        `;
+      } else if (state.step === 2) {
+        app.innerHTML = `
+          <div class="card">
+            <div class="expectation-note">
+              <strong>AI vừa đối chiếu audio:</strong> Phần tô vàng là đoạn nói nhanh/đổi ý ở <code>12:05</code>. Vui lòng kiểm tra trước khi giữ lại.
+            </div>
+            <h3>Màn 2 · Rà soát phần AI gợi ý bổ sung</h3>
+            <div style="font-size:13px; color:var(--muted); margin-bottom:6px;">Bản ghi chú của bạn (có thể sửa trực tiếp):</div>
+            <textarea id="a-note-edit" rows="6" oninput="state.aUserNote=this.value">${state.aUserNote}</textarea>
+
+            <div class="uncertain-box">
+              <strong>⚠️ Đoạn AI nghe không chắc [12:05]:</strong> <em>"Để Chi đi... à thôi để Bình làm luôn cho liền mạch."</em><br/>
+              → AI tạm điền: <strong>Phần Kết luận — Chi (hạn 20:00 Thứ 6)</strong>. Hãy sửa lại nếu chưa đúng!
+            </div>
+
+            <div style="margin-top:12px; display:flex; gap:10px; flex-wrap:wrap;">
+              <button class="btn" onclick="undoACopilot()">↩ Hoàn tác (quay về note tay)</button>
+              <button class="btn btn-primary" onclick="state.step=3; state.aSent=true; render()">Gửi vào nhóm chat →</button>
+            </div>
+          </div>
+        `;
+      } else {
+        app.innerHTML = `
+          <div class="card">
+            <span class="badge-ok">✓ Đã gửi lên nhóm chat Đồ án K5</span>
+            <h3 style="margin-top:10px;">Màn 3 · Kết quả đã gửi</h3>
+            <pre style="background:#f8fafc; padding:12px; border-radius:8px; border:1px solid var(--border); white-space:pre-wrap; font-family:var(--font); font-size:14px;">${state.aUserNote}</pre>
+            <div style="margin-top:12px; display:flex; gap:10px;">
+              <button class="btn" onclick="state.step=2; render()">✎ Quay lại sửa</button>
+              <button class="btn" onclick="resetState()">↺ Thử lại từ đầu</button>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function triggerACopilot() {
+      state.aPrevNote = state.aUserNote;
+      state.aUserNote += "\n- An làm Slide mở đầu & Demo (hạn 18:00 Thứ 6) [09:20]\n- [AI chưa chắc] Chi làm Phần Kết luận (hạn 20:00 Thứ 6) [12:05]";
+      state.aAiAdded = true;
+      state.step = 2;
+      render();
+    }
+
+    function undoACopilot() {
+      state.aUserNote = state.aPrevNote;
+      state.step = 1;
+      render();
+    }
+
+    /* ---------------- OPTION B: CO-CREATION WORKSPACE ---------------- */
+    function renderOptionB(app) {
+      if (state.step === 1) {
+        app.innerHTML = `
+          <div class="card">
+            <h3>Màn 1 · Cuộc họp vừa kết thúc</h3>
+            <p style="font-size:14px; color:var(--muted);">Trong lúc họp bạn không cần ghi chép tay. AI đã ghi âm toàn bộ 15 phút và soạn sẵn bản nháp biên bản + danh sách việc.</p>
+            <button class="btn btn-primary" onclick="state.step=2; render()">Mở bản nháp để duyệt & gửi →</button>
+          </div>
+          ${renderTranscriptHTML(false)}
+        `;
+      } else if (state.step === 2) {
+        if (state.bRejected) {
+          app.innerHTML = `
+            <div class="card">
+              <h3>Màn 2 · Tự soạn thủ công (đã hủy bản nháp AI)</h3>
+              <textarea rows="5" placeholder="Nhập biên bản và danh sách việc của bạn..." oninput="state.bManualText=this.value">${state.bManualText}</textarea>
+              <div style="margin-top:12px; display:flex; gap:10px;">
+                <button class="btn" onclick="state.bRejected=false; render()">↩ Khôi phục bản nháp AI</button>
+                <button class="btn btn-primary" onclick="state.step=3; state.bSent=true; render()">Gửi vào nhóm chat →</button>
+              </div>
+            </div>
+          `;
+          return;
+        }
+        app.innerHTML = `
+          <div class="expectation-note">
+            <strong>Lưu ý:</strong> AI đã tóm tắt từ bản ghi âm, vui lòng kiểm tra lại các mục đánh dấu vàng trước khi bấm <em>"Duyệt & Gửi"</em>.
+          </div>
+          <div class="split">
+            <div class="card" style="margin-bottom:0;">
+              <h3 style="margin-top:0;">Bản nháp chờ duyệt</h3>
+              <div style="font-size:13px; margin-bottom:12px; padding:8px; background:#f8fafc; border-radius:8px;">
+                <strong>Tóm tắt:</strong> Nhóm chốt chủ đề AI hỗ trợ học tập, hạn nộp bản nháp 20:00 Thứ 6.
+              </div>
+              ${state.bTasks.map((t, idx) => `
+                <div class="task-row ${t.uncertain ? "uncertain" : ""}">
+                  <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <strong>Việc #${idx + 1}</strong>
+                    ${t.uncertain ? '<span class="badge-warn">⚠️ Cần kiểm tra [12:05]</span>' : '<span class="badge-ok">Độ tự tin cao</span>'}
+                  </div>
+                  <div class="task-grid">
+                    <input type="text" value="${t.title}" oninput="state.bTasks[${idx}].title=this.value" />
+                    <input type="text" value="${t.owner}" oninput="state.bTasks[${idx}].owner=this.value; state.bTasks[${idx}].uncertain=false;" />
+                    <input type="text" value="${t.due}" oninput="state.bTasks[${idx}].due=this.value" />
+                  </div>
+                </div>
+              `).join("")}
+              <div style="margin-top:12px; display:flex; gap:10px; flex-wrap:wrap;">
+                <button class="btn btn-primary" onclick="state.step=3; state.bSent=true; render()">✓ Duyệt & Gửi nhóm</button>
+                <button class="btn btn-danger" onclick="state.bRejected=true; render()">✕ Hủy nháp, tự gõ tay</button>
+              </div>
+            </div>
+            <div>
+              ${renderTranscriptHTML(true)}
+            </div>
+          </div>
+        `;
+      } else {
+        const content = state.bRejected
+          ? (state.bManualText || "(Biên bản tự soạn)")
+          : state.bTasks.map(t => `• ${t.title} — ${t.owner} (Hạn: ${t.due})`).join("\n");
+        app.innerHTML = `
+          <div class="card">
+            <span class="badge-ok">✓ Đã duyệt & gửi vào nhóm chat</span>
+            <h3 style="margin-top:10px;">Màn 3 · Biên bản chính thức trên nhóm</h3>
+            <pre style="background:#f8fafc; padding:12px; border-radius:8px; border:1px solid var(--border); white-space:pre-wrap; font-family:var(--font); font-size:14px;">${content}</pre>
+            <div style="margin-top:12px; display:flex; gap:10px;">
+              <button class="btn" onclick="state.step=2; render()">✎ Quay lại sửa</button>
+              <button class="btn" onclick="resetState()">↺ Thử lại từ đầu</button>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    /* ---------------- OPTION C: AUTONOMOUS AGENT ---------------- */
+    function renderOptionC(app) {
+      if (state.step === 1) {
+        app.innerHTML = `
+          <div class="card">
+            <h3>Màn 1 · Cuộc họp vừa kết thúc</h3>
+            <p style="font-size:14px; color:var(--muted);">AI tự động ghi âm, tóm tắt, chia việc và <strong>gửi thẳng vào nhóm chat</strong> ngay khi tắt cuộc gọi.</p>
+            <button class="btn btn-primary" onclick="state.step=2; render()">Mở nhóm chat Đồ án K5 để xem →</button>
+          </div>
+          ${renderTranscriptHTML(false)}
+        `;
+      } else if (state.step === 2) {
+        app.innerHTML = `
+          <div class="card">
+            <h3>Màn 2 · Nhóm chat Đồ án K5</h3>
+            <div class="chat-box">
+              ${state.cRecalled ? `
+                <div class="chat-msg recalled">
+                  🚫 Tin nhắn biên bản tự động đã được thu hồi bởi Bạn (Người ghi chép).
+                </div>
+              ` : `
+                <div class="chat-msg">
+                  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                    <strong>🤖 MeetNote Bot</strong>
+                    <span class="badge-proto">Do AI tạo tự động</span>
+                  </div>
+                  <div style="font-size:14px; margin-bottom:10px;">
+                    <strong>Biên bản họp 15:00:</strong> Chốt chủ đề AI hỗ trợ học tập, hạn nộp bản nháp 20:00 Thứ 6.
+                  </div>
+                  ${state.cTasks.map((t, idx) => `
+                    <div style="padding:6px 8px; border-radius:6px; margin-bottom:6px; background:${t.uncertain ? "var(--warn-bg)" : "#f8fafc"}; border:1px solid ${t.uncertain ? "var(--warn-border)" : "var(--border)"}; font-size:13px;">
+                      ${state.cEditing ? `
+                        <div class="task-grid" style="margin-top:0;">
+                          <input type="text" value="${t.title}" oninput="state.cTasks[${idx}].title=this.value" />
+                          <input type="text" value="${t.owner}" oninput="state.cTasks[${idx}].owner=this.value; state.cTasks[${idx}].uncertain=false;" />
+                          <input type="text" value="${t.due}" oninput="state.cTasks[${idx}].due=this.value" />
+                        </div>
+                      ` : `
+                        • <strong>${t.title}</strong> → <strong>${t.owner}</strong> (${t.due})
+                        ${t.uncertain ? `<span class="badge-warn">[Chờ xác nhận]</span>` : ""}
+                        ${state.cConfirmedByPeer && idx === 2 ? `<span class="badge-ok">✓ Đã xác nhận</span>` : ""}
+                      `}
+                    </div>
+                  `).join("")}
+
+                  <div style="font-size:12px; color:var(--muted); margin-top:8px;">
+                    <em>Biên bản do AI tạo tự động — các bạn kiểm tra và xác nhận lại việc của mình nhé.</em>
+                  </div>
+
+                  <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
+                    <button class="btn btn-sm" onclick="state.cShowAudioQuote=!state.cShowAudioQuote; render()">
+                      🎧 ${state.cShowAudioQuote ? "Ẩn đoạn ghi âm gốc" : "Xem đoạn ghi âm gốc"}
+                    </button>
+                    <button class="btn btn-sm" onclick="state.cEditing=!state.cEditing; render()">
+                      ✎ ${state.cEditing ? "Lưu chỉnh sửa" : "Sửa nhanh"}
+                    </button>
+                    <button class="btn btn-sm btn-primary" onclick="state.cConfirmedByPeer=true; state.cTasks[2].uncertain=false; state.step=3; render()">
+                      ✓ Yêu cầu thành viên xác nhận
+                    </button>
+                    <button class="btn btn-sm btn-danger" onclick="state.cRecalled=true; state.step=3; render()">
+                      🗑 Thu hồi tin nhắn
+                    </button>
+                  </div>
+
+                  ${state.cShowAudioQuote ? `<div style="margin-top:10px;">${renderTranscriptHTML(true)}</div>` : ""}
+                </div>
+              `}
+            </div>
+          </div>
+        `;
+      } else {
+        app.innerHTML = `
+          <div class="card">
+            <h3>Màn 3 · Trạng thái sau can thiệp</h3>
+            ${state.cRecalled ? `
+              <p>Bạn đã <strong>thu hồi</strong> tin nhắn tự động của AI để tránh gửi nhầm thông tin vào nhóm.</p>
+            ` : `
+              <span class="badge-ok">✓ Các thành viên đã xác nhận lại đầu việc</span>
+              <ul style="font-size:14px;">
+                ${state.cTasks.map(t => `<li><strong>${t.title}</strong> — ${t.owner} (${t.due})</li>`).join("")}
+              </ul>
+            `}
+            <div style="margin-top:12px; display:flex; gap:10px;">
+              <button class="btn" onclick="state.step=2; state.cRecalled=false; render()">← Quay lại nhóm chat</button>
+              <button class="btn" onclick="resetState()">↺ Thử lại từ đầu</button>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    // Init
+    initState(getVariantFromURL());
+    render();
+  </script>
+</body>
+</html>

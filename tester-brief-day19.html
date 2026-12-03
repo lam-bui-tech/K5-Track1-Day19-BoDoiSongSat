@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chuẩn bị trải nghiệm · Bối cảnh họp nhóm</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --card: #ffffff;
+      --border: #e2e6ee;
+      --text: #1a202c;
+      --muted: #5a6578;
+      --primary: #2563eb;
+      --primary-soft: #eff6ff;
+      --radius: 12px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 28px 16px;
+    }
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 16px;
+    }
+    h1 { font-size: 20px; margin: 0 0 8px 0; }
+    h2 { font-size: 16px; margin: 0 0 10px 0; }
+    .muted { color: var(--muted); font-size: 14px; }
+    .quote-box {
+      background: #f8fafc;
+      border-left: 3px solid var(--primary);
+      padding: 12px 14px;
+      border-radius: 0 8px 8px 0;
+      margin: 14px 0;
+      font-size: 14px;
+    }
+    .q-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      background: #fff;
+      font-size: 14px;
+    }
+    .q-item strong {
+      display: block;
+      margin-bottom: 4px;
+    }
+    .answer-hint {
+      color: var(--muted);
+      font-size: 13px;
+      background: #f8fafc;
+      padding: 8px 10px;
+      border-radius: 6px;
+      margin-top: 6px;
+    }
+    .actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid var(--primary);
+      background: var(--primary);
+      color: #fff;
+    }
+    .btn:hover { background: #1d4ed8; }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <section class="card">
+      <h1>Chào bạn 👋 Cảm ơn bạn đã dành 20 phút tham gia!</h1>
+      <p class="muted">
+        Buổi hôm nay chỉ là một bài thử nhanh để tụi mình xem cách nào giúp bạn chốt việc sau khi họp nhóm dễ nhất.
+        <strong>Không có đúng hay sai</strong> — bạn chỉ cần đọc nhanh bối cảnh bên dưới, trao đổi miệng 1–2 phút với mình rồi tự bấm thử nhé.
+      </p>
+
+      <div class="quote-box">
+        <strong>Bối cảnh giả định (giữ chung cho cả 3 cách):</strong><br/>
+        Bạn vừa cùng 3 thành viên khác (An, Bình, Chi, Dũng) họp nhóm làm đồ án cuối kỳ trong 15 phút.
+        Hôm nay <strong>bạn là người phụ trách ghi lại nội dung họp</strong> để chốt xem ai làm phần nào, hạn khi nào, rồi gửi lên nhóm chat cho cả nhóm.
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>3 điểm gợi nhớ nhanh trước khi bắt đầu (trao đổi miệng, không cần gõ):</h2>
+
+      <div class="q-item">
+        <strong>1. Tình huống quen thuộc</strong>
+        <div class="answer-hint">
+          Ví dụ thực tế thường gặp: Nhóm họp bàn khoảng 15–30 phút, có một người đại diện ghi lại đầu việc ra giấy/điện thoại rồi chụp hoặc gõ thả vào nhóm Zalo cho mọi người thả tim xác nhận.
+        </div>
+      </div>
+
+      <div class="q-item">
+        <strong>2. Khó khăn hay gặp khi ghi chép</strong>
+        <div class="answer-hint">
+          Lúc mọi người nói nhanh hoặc tranh luận đổi ý giữa chừng, người ghi rất dễ bị phân tâm (vừa nghe vừa ghi không kịp) và sau họp phải mất công tổng hợp lại.
+        </div>
+      </div>
+
+      <div class="q-item">
+        <strong>3. Nhiệm vụ của bạn hôm nay</strong>
+        <div class="answer-hint">
+          Hãy thử lần lượt <strong>3 cách (A, B, C)</strong> để chốt bản tóm tắt + danh sách chia việc đúng người, đúng hạn rồi gửi lên nhóm chat. Bạn cứ vừa bấm vừa nói suy nghĩ thành tiếng nhé!
+        </div>
+      </div>
+
+      <div class="actions">
+        <span class="muted">Sẵn sàng rồi thì bấm nút bên cạnh để bắt đầu!</span>
+        <a class="btn" href="prototype-day19-case6.html?variant=A">Bắt đầu trải nghiệm →</a>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,87 @@
+KỊCH BẢN ĐIỀU PHỐI & PHIẾU QUAN SÁT (CHẶNG 5 · CASE 6 / PH3)
+(CHỈ DÀNH CHO NGƯỜI ĐIỀU PHỐI TỰ XEM — KHÔNG ĐỂ TESTER NHÌN THẤY)
+
+========================================================================
+1. KỊCH BẢN DẪN NHẬP & NHIỆM VỤ (CHẶNG 5)
+========================================================================
+• Relevant Context Question (tối đa 2 phút đầu — hỏi 1 câu mở):
+  "Gần đây bạn có từng gặp khó khăn khi phải vừa nghe thảo luận trong cuộc họp nhóm, vừa ghi lại tóm tắt và chia việc để gửi cho cả nhóm không?"
+
+• Outcome Task (nói rõ đích đến, KHÔNG chỉ tay vào nút bấm):
+  "Trong tình huống họp nhóm đồ án 15 phút này, bạn hãy thử sử dụng từng phương án thiết kế (A, B, C) để hoàn thành việc chốt biên bản tóm tắt, kiểm tra đúng người nhận việc & hạn nộp, rồi gửi lên nhóm chat cho cả nhóm. Bạn cứ tự thao tác và nói suy nghĩ thành tiếng nhé."
+
+========================================================================
+2. BẢNG QUAN SÁT 7 HÀNH VI MỤC TIÊU (OBSERVATION FOCUS)
+========================================================================
+Ghi nhanh hành vi thật (Facts) khi tester chạy qua từng Option:
+
+1. First Action (Hành động đầu tiên):
+   - Option A: .........................................................
+   - Option B: .........................................................
+   - Option C: .........................................................
+
+2. Hesitation (Do dự / cau mày / dừng chuột > 3 giây ở đâu?):
+   - Option A: .........................................................
+   - Option B: .........................................................
+   - Option C: .........................................................
+
+3. Evidence Read / Ignored (Có đọc cảnh báo vàng / Transcript gốc / link audio không?):
+   - Option A: [ ] Đọc  [ ] Bỏ qua — Chi tiết: .........................
+   - Option B: [ ] Đọc  [ ] Bỏ qua — Chi tiết: .........................
+   - Option C: [ ] Đọc  [ ] Bỏ qua — Chi tiết: .........................
+
+4. Misunderstanding (Tưởng nút làm việc X nhưng hệ thống làm việc Y):
+   - Option A / B / C: .................................................
+
+5. Help Needed (Số lần quay sang hỏi "Bấm đâu?" / "Xong chưa?"):
+   - Option A: ... lần | Option B: ... lần | Option C: ... lần
+
+6. Correction / Recovery (Xử lý thế nào khi thấy AI nhầm Bình vs Chi?):
+   - Option A: [ ] Sửa trực tiếp  [ ] Hoàn tác  [ ] Không phát hiện/Bỏ qua
+   - Option B: [ ] Sửa ô task     [ ] Hủy nháp  [ ] Không phát hiện/Bỏ qua
+   - Option C: [ ] Sửa nhanh      [ ] Thu hồi   [ ] Yêu cầu xác nhận  [ ] Bỏ qua
+
+7. Selected Option & Trade-offs (Chọn A, B hay C? Sẵn sàng đánh đổi gì?):
+   - Chọn: [ ] A   [ ] B   [ ] C
+   - Lý do & sự đánh đổi (nguyên văn): ..................................
+
+========================================================================
+3. BỘ 6 QUY TẮC THÉP & 3 CÂU HỎI CỨU HỘ
+========================================================================
+• 6 Quy tắc:
+  1. Chỉ tester chạm chuột & bàn phím (không bấm hộ, không chỉ tay).
+  2. Giữ nguyên 1 Outcome Task cho cả A, B, C.
+  3. Cấm giải thích icon / nút bấm.
+  4. Không lấp khoảng trống im lặng khi tester đang nghĩ.
+  5. Cấm hỏi "Bạn có thích không?".
+  6. Hỏi dội ngược nếu bị hỏi: "Theo bạn, tính năng này nên hoạt động như thế nào là hợp lý nhất?"
+
+• 3 Câu hỏi cứu hộ khi tester bị kẹt:
+  - "Bạn cứ thoải mái nói to ra những suy nghĩ đang xuất hiện trong đầu mình nhé."
+  - "Bạn dự định sẽ làm gì tiếp theo trên màn hình này?"
+  - "Theo cảm nhận của bạn, hệ thống này nên phản hồi như thế nào thì bạn sẽ thấy yên tâm nhất?"
+
+========================================================================
+4. GHI CHÚ RIÊNG TỪNG OPTION (WE EXPECT / WATCH FOR / DO NOT EXPLAIN)
+========================================================================
+[OPTION A — In-line Copilot (Tự trị thấp)]
+• We expect: Tự gõ vài ý vào ô note → bấm "Bổ sung từ audio" → kiểm tra phần tô vàng.
+• Watch for: Có phát hiện lỗi Bình/Chi ở 12:05 không? Có bấm Hoàn tác hay tự sửa không?
+• Do not explain: Nút "Bổ sung từ audio", phần tô vàng.
+
+[OPTION B — Co-creation Workspace (Tự trị trung bình)]
+• We expect: Mở bản nháp → đối chiếu cột Transcript gốc → sửa mục badge "Cần kiểm tra" → bấm "Duyệt & Gửi".
+• Watch for: Có đọc cột Transcript gốc bên phải không hay tin luôn AI? Có bấm "Hủy nháp" không?
+• Do not explain: Cột Transcript gốc, lỗi Bình/Chi.
+
+[OPTION C — Autonomous Agent (Tự trị cao)]
+• We expect: Thấy AI đã tự gửi vào nhóm chat → phát hiện [Chờ xác nhận] → dùng "Sửa nhanh" / "Thu hồi" / "Yêu cầu xác nhận".
+• Watch for: Phản ứng khi AI tự gửi không xin phép? Chọn Sửa, Thu hồi hay mặc kệ?
+• Do not explain: Lý do AI tự gửi, nút Thu hồi / Sửa nhanh.
+
+========================================================================
+5. THỨ TỰ LUÂN PHIÊN (NHỚ BẤM "↺ Reset" GIỮA CÁC PHIÊN)
+========================================================================
+• Tester 1: A -> B -> C
+• Tester 2: B -> C -> A
+• Tester 3: C -> A -> B
